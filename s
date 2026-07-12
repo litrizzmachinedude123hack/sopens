@@ -30,7 +30,7 @@ local player_list = {}
 local esp_frames = {}
 local lerpedFlySpeed, totalSpeed = 0, 1;
 
-local _assets = game:GetObjects("rbxassetid://96007083256961")[1]:Clone()
+local _assets = game:GetObjects("rbxassetid://15771263462")[1]:Clone()
 
 function xpcall(...)
 	for _, toPcall in {...} do
