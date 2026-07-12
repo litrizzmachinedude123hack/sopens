@@ -1,4 +1,4 @@
-local seraphAcc = {username="misyn",role="whitelisted",workshop={},hexColor="#ffbcf9",authKeys={first="",},userid=231,icon="rbxassetid://76229822465645",expires=0,}
+local seraphAcc = {username="yooo",role="whitelisted",workshop={},hexColor="#9b59b6",authKeys={first="",},userid=1,icon="",expires=0,}
 if getgenv().loaded then 
 	pcall(function()
 		getgenv().library:unload_menu() 
@@ -30,7 +30,7 @@ local player_list = {}
 local esp_frames = {}
 local lerpedFlySpeed, totalSpeed = 0, 1;
 
-local _assets =  
+local _assets = 
 
 function xpcall(...)
 	for _, toPcall in {...} do
@@ -424,9 +424,8 @@ local sfx = {
 	["retro ouch"] = "rbxassetid://109681634329245",
 	["terraria slime"] = "rbxassetid://6916371803",
 }
-
 for _, file in listfiles("seraph/sounds/") do
-	local fileName = file:match("[^\\/]+$"):gsub("%.mp3", "")
+	local fileName = string.split(file, "sounds\\")[2]:gsub(".mp3", "")
 	sfx[fileName] = getcustomasset(file)
 end
 
@@ -2543,7 +2542,7 @@ function library:toggle(options)
     function cfg.set(bool)       
         if cfg.wip or (cfg.beta and not is_beta) then return end           
         local backgroundColor3 = bool and themes.preset.button or themes.preset.inline
-		pcall(function() fill:SetAttribute("buttonPrimary", bool) end)
+		fill:SetAttribute("buttonPrimary", bool)
         fill.BackgroundColor3 = backgroundColor3
         fill.BackgroundTransparency = bool and 0 or 1
         flags[cfg.flag] = bool
@@ -4783,7 +4782,7 @@ local function getTimeString()
 	return ("%02d:%02d:%02d %s"):format(h,t.min,t.sec, t.hour>=12 and "PM" or "AM")
 end
 
-local currentText = "v01.misyn.fix"
+local currentText = "v0.2.4-git.9f8dca0"
 if string.match(currentText, "replaceThisVersion") then
 	currentText = "development"
 end
@@ -5212,7 +5211,6 @@ do
 	})
 	local sine = 0
 	cons[#cons + 1] = services.runService.RenderStepped:Connect(function(dt)
-    if not library or not library.gui then return end
 		frame.Visible = flags.watermark and (flags.watermark_style == "classic")
 		sine += (dt * 60)
 		corner_text.Visible = flags.watermark and (flags.watermark_style == "corner")
@@ -5229,15 +5227,9 @@ do
 		fpsValue = math.lerp(fpsValue, targetFPS, correctAlpha(0.1, dt))
 		pingValue = math.lerp(pingValue, targetPing, correctAlpha(0.1, dt))
 		bar.BackgroundColor3 = themes.preset.button
-pcall(function()
-    if frame and frame.Parent ~= library.gui then
-        frame.Parent = library.gui
-    end
-    if corner_text and corner_text.Parent ~= library.gui then
-        corner_text.Parent = library.gui
-        corner_text.ZIndex = 99999
-    end
-end)
+		frame.Parent = library.gui
+		corner_text.Parent = library.gui
+		corner_text.ZIndex = 99999
 		local activeText = ""
 		local splitter = flags.watermark_style == "classic" and "|" or "Â·"
 		for _, renderName in flags.watermark_options or {} do
@@ -12356,7 +12348,7 @@ do
 		task.delay(0.1, function()
 			local t = player_list[flags.player_list]
 			if not t then
-				pcall(function() ignore_toggle:set_value(false) end)
+				ignore_toggle:set_value(false)
 				return
 			end
 			t.ignore_player = flags.ignore_player
@@ -12366,7 +12358,7 @@ do
 
 	--print(ignore_toggle)
 	task.delay(1, function()
-		pcall(function() ignore_toggle:set_value(false) end)
+		ignore_toggle:set_value(false)	
 	end)
 
 
@@ -12374,7 +12366,7 @@ do
 		local t = player_list[flags.player_list]
 		if not t then
 			if flags.ignore_player then
-				pcall(function() ignore_toggle:set_value(false) end)
+				ignore_toggle:set_value(false)
 			end
 			section:set_title("actions - none")
 			return
@@ -13982,11 +13974,10 @@ function render_chams(plr, model, flag, clr, mat)
 	end
 end
 
-local moduleCache = getgenv().replacementForModules and getgenv().replacementForModules[1] or (pcall(function() return debug.getupvalue(getrenv().shared.require, 1)._cache end) and debug.getupvalue(getrenv().shared.require, 1)._cache or {})
+local moduleCache = debug.getupvalue(getrenv().shared.require, 1)._cache;
 local modules = setmetatable({}, {
 	__index = function(Self, Index)
-		if not moduleCache[Index] then return nil end
-		return moduleCache[Index].module
+		return moduleCache[Index].module;
 	end
 });
 local Replication      = modules.ReplicationInterface
@@ -14374,27 +14365,19 @@ end
 
 local entries, scan, lastPlayerCount = {}, 0, 0
 function update_esp(dt)
-pcall(function()
-    if not chamsContainer or not chamsContainer.Parent then return end
-    for _, highlight in chamsContainer:GetChildren() do
-        if not highlight:IsA("Highlight") then continue end
-        if not highlight.Adornee or not highlight.Adornee:IsDescendantOf(library.playersFolder) then
-            pcall(game.Destroy, highlight)
-        end
-    end
-end)
+	for _, highlight in chamsContainer:GetChildren() do
+		if not highlight:IsA("Highlight") then continue end
+		if not highlight.Adornee or not highlight.Adornee:IsDescendantOf(library.playersFolder) then
+			highlight:Destroy()
+		end
+	end
 	if (tick() - scan) >= 2 or #players:GetPlayers() ~= lastPlayerCount then
 		lastPlayerCount = #players:GetPlayers()
 		scan = tick()
 		entries = {}
-pcall(function()
-    if not Replication or not Replication.operateOnAllEntries then return end
-    Replication.operateOnAllEntries(function(player, entry)
-        if player and entry then
-            entries[player] = entry
-        end
-    end)
-end)
+		Replication.operateOnAllEntries(function(player, entry)
+			entries[player] = entry
+		end)
 	end
 	if flags.localesp and library.thirdPerson then
 		local boxSize, pos = vec3(2,4,1), vec3()
@@ -15171,7 +15154,7 @@ task.spawn(function()
 		main_frame = frame
 
 		if seraphAcc.icon then
-			label.Image = "rbxassetid://76229822465645"
+			label.Image = seraphAcc.icon
 			local expires = username:Clone()
 			expires.Name = "expires"
 			expires.LayoutOrder = 2
